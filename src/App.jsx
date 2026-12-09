@@ -17,7 +17,6 @@ function App() {
   async function loadCityWeather(cityData) {
     setLoading(true);
     setError("");
-    setWeather(null);
 
     try {
       const result = await getWeather(
@@ -27,9 +26,8 @@ function App() {
 
       setCity(cityData);
       setWeather(result);
-      setSearch("");
     } catch (err) {
-      setError(err.message || "Something went wrong.");
+      setError(err.message || "Unable to load weather.");
     } finally {
       setLoading(false);
     }
@@ -45,13 +43,23 @@ function App() {
 
     setLoading(true);
     setError("");
-    setWeather(null);
 
     try {
       const cities = await searchCity(search.trim());
-      await loadCityWeather(cities[0]);
+
+      const selectedCity = cities[0];
+
+      const result = await getWeather(
+        selectedCity.latitude,
+        selectedCity.longitude
+      );
+
+      setCity(selectedCity);
+      setWeather(result);
+      setSearch("");
     } catch (err) {
-      setError(err.message || "Unable to find city.");
+      setError(err.message || "Something went wrong.");
+    } finally {
       setLoading(false);
     }
   }
@@ -60,9 +68,17 @@ function App() {
     async function loadDefaultWeather() {
       try {
         const cities = await searchCity("Lagos");
-        await loadCityWeather(cities[0]);
+        const defaultCity = cities[0];
+
+        const result = await getWeather(
+          defaultCity.latitude,
+          defaultCity.longitude
+        );
+
+        setCity(defaultCity);
+        setWeather(result);
       } catch (err) {
-        setError(err.message);
+        setError(err.message || "Unable to load default weather.");
       }
     }
 
@@ -71,26 +87,36 @@ function App() {
 
   return (
     <div className="app">
+      <div className="background-glow glow-one"></div>
+      <div className="background-glow glow-two"></div>
+
       <header className="navbar">
         <a href="/" className="logo">
-          <span>☀</span> ClimaVerse
+          <span className="logo-icon">☀</span>
+          Clima<span>Verse</span>
         </a>
 
-        <p>Weather Insights. Anytime. Anywhere.</p>
+        <div className="nav-right">
+          <span className="live-status">
+            <span className="live-dot"></span>
+            Weather Live
+          </span>
+        </div>
       </header>
 
       <main className="main-container">
         <section className="hero">
-          <p className="small-label">YOUR WEATHER COMPANION</p>
+          <span className="hero-tag">YOUR WORLD. YOUR WEATHER.</span>
 
           <h1>
-            Check the weather.
-            <span> Plan your day.</span>
+            Discover the weather.
+            <br />
+            <span>Experience every moment.</span>
           </h1>
 
-          <p className="hero-description">
-            Get accurate weather information and forecasts
-            for cities around the world.
+          <p>
+            Explore real-time weather conditions and forecasts
+            from cities around the world.
           </p>
 
           <SearchBar
@@ -104,37 +130,45 @@ function App() {
         {loading && (
           <div className="status-message">
             <div className="loader"></div>
-            <p>Getting weather information...</p>
+            <p>Exploring the weather...</p>
           </div>
         )}
 
         {error && (
           <div className="error-message">
-            ⚠️ {error}
+            <span>⚠️</span>
+            {error}
           </div>
         )}
 
         {!loading && weather && city && (
           <>
-            <CurrentWeather
-              weather={weather}
-              city={city}
-            />
+            <CurrentWeather weather={weather} city={city} />
 
             <Forecast weather={weather} />
 
-            <p className="last-updated">
-              Local time: {weather.current.time.replace("T", " ")}
-              {" "}({weather.timezone})
-            </p>
+            <div className="update-info">
+              <span>
+                <span className="live-dot"></span>
+                Weather data loaded
+              </span>
+
+              <span>
+                {weather.current.time.replace("T", " ")}
+              </span>
+            </div>
           </>
         )}
       </main>
 
       <footer className="footer">
-        <h2>ClimaVerse</h2>
+        <a href="/" className="footer-logo">
+          Clima<span>Verse</span>
+        </a>
+
         <p>Weather Insights. Anytime. Anywhere.</p>
-        <p>
+
+        <p className="footer-credit">
           Weather data provided by{" "}
           <a
             href="https://open-meteo.com/"
@@ -144,7 +178,10 @@ function App() {
             Open-Meteo
           </a>
         </p>
-        <p>© 2026 ClimaVerse. All rights reserved.</p>
+
+        <p className="copyright">
+          © 2026 ClimaVerse. All rights reserved.
+        </p>
       </footer>
     </div>
   );

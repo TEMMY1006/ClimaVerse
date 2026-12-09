@@ -1,21 +1,15 @@
 
-function SearchBar({
-  search,
-  setSearch,
-  onSearch,
-  loading,
-}) {
+function SearchBar({ search, setSearch, onSearch, loading }) {
   return (
     <form className="search-form" onSubmit={onSearch}>
-      <div className="search-input">
-        <span>🔍</span>
-        <input
-          type="text"
-          placeholder="Search city, e.g. Lagos, London..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <span className="search-icon">⌕</span>
+
+      <input
+        type="text"
+        placeholder="Search for a city..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
 
       <button type="submit" disabled={loading}>
         {loading ? "Searching..." : "Search"}
